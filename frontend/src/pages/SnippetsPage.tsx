@@ -11,7 +11,7 @@ import { ToastContainer } from '../components/common/Toast';
 import Button from '../components/common/Button';
 import { useAuth } from '../hooks/useAuth';
 import { Snippet, Toast } from '../types';
-import { getSnippets, deleteSnippet } from '../services/snippetService';
+import { getSnippets, deleteSnippet, updateSnippet } from '../services/snippetService';
 
 const SnippetsPage: React.FC = () => {
     const navigate = useNavigate();
@@ -21,6 +21,12 @@ const SnippetsPage: React.FC = () => {
     const [isLoading, setIsLoading] = useState(true);
     const [deletingId, setDeletingId] = useState<string | undefined>();
     const [toasts, setToasts] = useState<Toast[]>([]);
+
+    // Edit details state
+    const [editingSnippet, setEditingSnippet] = useState<Snippet | null>(null);
+    const [newTitle, setNewTitle] = useState('');
+    const [newIsPublic, setNewIsPublic] = useState(false);
+    const [isUpdating, setIsUpdating] = useState(false);
 
     // Redirect if not authenticated
     useEffect(() => {
@@ -65,6 +71,38 @@ const SnippetsPage: React.FC = () => {
     const handleEdit = useCallback((snippet: Snippet) => {
         navigate('/', { state: { snippet } });
     }, [navigate]);
+
+    const handleEditDetails = useCallback((snippet: Snippet) => {
+        setEditingSnippet(snippet);
+        setNewTitle(snippet.title);
+        setNewIsPublic(snippet.isPublic);
+    }, []);
+
+    const handleUpdateDetails = useCallback(async () => {
+        if (!editingSnippet) return;
+        if (!newTitle.trim()) {
+            addToast('error', 'Title is required');
+            return;
+        }
+
+        setIsUpdating(true);
+        try {
+            const response = await updateSnippet(editingSnippet._id, {
+                title: newTitle,
+                isPublic: newIsPublic,
+            });
+
+            setSnippets((prev) =>
+                prev.map((s) => (s._id === editingSnippet._id ? response.snippet : s))
+            );
+            addToast('success', 'Snippet updated successfully');
+            setEditingSnippet(null);
+        } catch (error) {
+            addToast('error', 'Failed to update snippet');
+        } finally {
+            setIsUpdating(false);
+        }
+    }, [editingSnippet, newTitle, newIsPublic, addToast]);
 
     const handleDelete = useCallback(async (id: string) => {
         setDeletingId(id);
@@ -121,10 +159,66 @@ const SnippetsPage: React.FC = () => {
                     isLoading={isLoading}
                     onLoad={handleLoad}
                     onEdit={handleEdit}
+                    onEditDetails={handleEditDetails}
                     onDelete={handleDelete}
                     deletingId={deletingId}
                 />
             </div>
+
+            {/* Edit Modal */}
+            {editingSnippet && (
+                <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4">
+                    <div className="bg-dark-200 rounded-xl border border-dark-400 p-6 max-w-md w-full animate-fade-in text-left">
+                        <h2 className="text-xl font-semibold text-white mb-4">Edit Snippet Details</h2>
+                        <div className="mb-4 text-left">
+                            <label htmlFor="editTitle" className="block text-sm font-medium text-gray-300 mb-2">
+                                Title
+                            </label>
+                            <input
+                                type="text"
+                                id="editTitle"
+                                value={newTitle}
+                                onChange={(e) => setNewTitle(e.target.value)}
+                                className="w-full px-4 py-3 bg-dark-300 border border-dark-500 rounded-lg text-gray-200 focus:outline-none focus:ring-2 focus:ring-primary-500"
+                            />
+                        </div>
+                        <div className="mb-6 flex items-center justify-between text-left">
+                            <div>
+                                <h4 className="text-sm font-medium text-white">Public Snippet</h4>
+                                <p className="text-xs text-gray-400">Anyone with the link can view</p>
+                            </div>
+                            <button
+                                type="button"
+                                onClick={() => setNewIsPublic(!newIsPublic)}
+                                className={`relative inline-flex h-6 w-11 items-center rounded-full transition-colors focus:outline-none ${newIsPublic ? 'bg-primary-500' : 'bg-dark-500'
+                                    }`}
+                            >
+                                <span
+                                    className={`inline-block h-4 w-4 transform rounded-full bg-white transition-transform ${newIsPublic ? 'translate-x-6' : 'translate-x-1'
+                                        }`}
+                                />
+                            </button>
+                        </div>
+                        <div className="flex gap-3">
+                            <Button
+                                variant="secondary"
+                                onClick={() => setEditingSnippet(null)}
+                                className="flex-1"
+                            >
+                                Cancel
+                            </Button>
+                            <Button
+                                variant="primary"
+                                onClick={handleUpdateDetails}
+                                isLoading={isUpdating}
+                                className="flex-1"
+                            >
+                                Update
+                            </Button>
+                        </div>
+                    </div>
+                </div>
+            )}
 
             {/* Toast Container */}
             <ToastContainer toasts={toasts} onClose={removeToast} />

@@ -13,6 +13,7 @@ interface SnippetListProps {
     isLoading: boolean;
     onLoad: (snippet: Snippet) => void;
     onEdit: (snippet: Snippet) => void;
+    onEditDetails: (snippet: Snippet) => void;
     onDelete: (id: string) => void;
     deletingId?: string;
 }
@@ -22,6 +23,7 @@ const SnippetList: React.FC<SnippetListProps> = ({
     isLoading,
     onLoad,
     onEdit,
+    onEditDetails,
     onDelete,
     deletingId,
 }) => {
@@ -67,6 +69,7 @@ const SnippetList: React.FC<SnippetListProps> = ({
                     snippet={snippet}
                     onLoad={onLoad}
                     onEdit={onEdit}
+                    onEditDetails={onEditDetails}
                     onDelete={onDelete}
                     isDeleting={deletingId === snippet._id}
                 />

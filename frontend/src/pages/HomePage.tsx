@@ -35,6 +35,7 @@ const HomePage: React.FC = () => {
     const [showSaveModal, setShowSaveModal] = useState(false);
     const [snippetTitle, setSnippetTitle] = useState('');
     const [isSaving, setIsSaving] = useState(false);
+    const [isPublic, setIsPublic] = useState(false);
     const [currentSnippetId, setCurrentSnippetId] = useState<string | null>(null);
 
     // Load snippet from navigation state
@@ -46,6 +47,7 @@ const HomePage: React.FC = () => {
             setInput(state.snippet.input || '');
             setCurrentSnippetId(state.snippet._id);
             setSnippetTitle(state.snippet.title);
+            setIsPublic(state.snippet.isPublic);
             // Clear navigation state
             window.history.replaceState({}, document.title);
         }
@@ -92,6 +94,7 @@ const HomePage: React.FC = () => {
         setInput('');
         setCurrentSnippetId(null);
         setSnippetTitle('');
+        setIsPublic(false);
         reset();
     }, [language, reset]);
 
@@ -139,6 +142,7 @@ const HomePage: React.FC = () => {
                     code,
                     language,
                     input,
+                    isPublic,
                 });
                 addToast('success', 'Snippet updated successfully');
             } else {
@@ -147,6 +151,7 @@ const HomePage: React.FC = () => {
                     code,
                     language,
                     input,
+                    isPublic,
                 });
                 setCurrentSnippetId(response.snippet._id);
                 addToast('success', 'Snippet saved successfully');
@@ -157,7 +162,7 @@ const HomePage: React.FC = () => {
         } finally {
             setIsSaving(false);
         }
-    }, [snippetTitle, currentSnippetId, code, language, input, addToast]);
+    }, [snippetTitle, currentSnippetId, code, language, input, isPublic, addToast]);
 
     return (
         <MainLayout>
@@ -261,6 +266,23 @@ const HomePage: React.FC = () => {
                                 placeholder="My awesome code"
                                 className="w-full px-4 py-3 bg-dark-300 border border-dark-500 rounded-lg text-gray-200 focus:outline-none focus:ring-2 focus:ring-primary-500"
                             />
+                        </div>
+                        <div className="mb-6 flex items-center justify-between">
+                            <div>
+                                <h4 className="text-sm font-medium text-white">Public Snippet</h4>
+                                <p className="text-xs text-gray-400">Anyone with the link can view</p>
+                            </div>
+                            <button
+                                type="button"
+                                onClick={() => setIsPublic(!isPublic)}
+                                className={`relative inline-flex h-6 w-11 items-center rounded-full transition-colors focus:outline-none ${isPublic ? 'bg-primary-500' : 'bg-dark-500'
+                                    }`}
+                            >
+                                <span
+                                    className={`inline-block h-4 w-4 transform rounded-full bg-white transition-transform ${isPublic ? 'translate-x-6' : 'translate-x-1'
+                                        }`}
+                                />
+                            </button>
                         </div>
                         <div className="flex gap-3">
                             <Button

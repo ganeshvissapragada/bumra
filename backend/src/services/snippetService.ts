@@ -17,7 +17,7 @@ export const createSnippet = async (
     userId: string,
     input: CreateSnippetInput
 ): Promise<ISnippetDocument> => {
-    const { title, code, language, input: snippetInput } = input;
+    const { title, code, language, input: snippetInput, isPublic } = input;
 
     // Validate required fields
     if (!title || !code || !language) {
@@ -39,6 +39,7 @@ export const createSnippet = async (
         code,
         language,
         input: snippetInput || '',
+        isPublic: isPublic || false,
     });
 
     return snippet;
@@ -58,7 +59,7 @@ export const getSnippetsByUser = async (
         .sort({ updatedAt: -1 })
         .lean();
 
-    return snippets as ISnippetDocument[];
+    return snippets as unknown as ISnippetDocument[];
 };
 
 /**
@@ -69,7 +70,7 @@ export const getSnippetsByUser = async (
  */
 export const getSnippetById = async (
     snippetId: string,
-    userId: string
+    userId?: string
 ): Promise<ISnippetDocument> => {
     // Validate snippet ID format
     if (!mongoose.Types.ObjectId.isValid(snippetId)) {
@@ -82,8 +83,8 @@ export const getSnippetById = async (
         throw new AppError('Snippet not found', 404);
     }
 
-    // Check if the snippet belongs to the user
-    if (snippet.userId.toString() !== userId) {
+    // Check if the snippet belongs to the user or is public
+    if (snippet.userId.toString() !== userId && !snippet.isPublic) {
         throw new AppError('You do not have permission to access this snippet', 403);
     }
 
@@ -139,6 +140,7 @@ export const updateSnippet = async (
                 ...(input.code && { code: input.code }),
                 ...(input.language && { language: input.language }),
                 ...(input.input !== undefined && { input: input.input }),
+                ...(input.isPublic !== undefined && { isPublic: input.isPublic }),
             },
         },
         { new: true, runValidators: true }

@@ -62,6 +62,7 @@ export interface Snippet {
     code: string;
     language: Language;
     input?: string;
+    isPublic: boolean;
     createdAt: string;
     updatedAt: string;
 }
@@ -71,6 +72,7 @@ export interface CreateSnippetInput {
     code: string;
     language: Language;
     input?: string;
+    isPublic?: boolean;
 }
 
 export interface UpdateSnippetInput {
@@ -78,6 +80,7 @@ export interface UpdateSnippetInput {
     code?: string;
     language?: Language;
     input?: string;
+    isPublic?: boolean;
 }
 
 // API Response types

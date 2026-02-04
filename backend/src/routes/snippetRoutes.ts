@@ -5,11 +5,18 @@
 
 import { Router } from 'express';
 import { create, getAll, getById, update, remove } from '../controllers/snippetController';
-import { authMiddleware } from '../middleware/authMiddleware';
+import { authMiddleware, optionalAuthMiddleware } from '../middleware/authMiddleware';
 
 const router = Router();
 
-// All snippet routes require authentication
+/**
+ * @route   GET /api/snippets/:id
+ * @desc    Get a single snippet by ID (Public if isPublic is true)
+ * @access  Public/Private
+ */
+router.get('/:id', optionalAuthMiddleware, getById);
+
+// All other snippet routes require authentication
 router.use(authMiddleware);
 
 /**
@@ -25,13 +32,6 @@ router.post('/', create);
  * @access  Private
  */
 router.get('/', getAll);
-
-/**
- * @route   GET /api/snippets/:id
- * @desc    Get a single snippet by ID
- * @access  Private
- */
-router.get('/:id', getById);
 
 /**
  * @route   PUT /api/snippets/:id

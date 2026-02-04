@@ -90,15 +90,8 @@ export const getAll = async (req: AuthRequest, res: Response): Promise<void> => 
  */
 export const getById = async (req: AuthRequest, res: Response): Promise<void> => {
     try {
-        if (!req.user) {
-            res.status(401).json({
-                success: false,
-                message: 'Not authenticated',
-            });
-            return;
-        }
-
         const { id } = req.params;
+        const userId = req.user?.id;
 
         if (!id) {
             res.status(400).json({
@@ -108,7 +101,7 @@ export const getById = async (req: AuthRequest, res: Response): Promise<void> =>
             return;
         }
 
-        const snippet = await getSnippetById(id, req.user.id);
+        const snippet = await getSnippetById(id, userId);
 
         res.status(200).json({
             success: true,

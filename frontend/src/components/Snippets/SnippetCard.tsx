@@ -12,6 +12,7 @@ interface SnippetCardProps {
     snippet: Snippet;
     onLoad: (snippet: Snippet) => void;
     onEdit: (snippet: Snippet) => void;
+    onEditDetails: (snippet: Snippet) => void;
     onDelete: (id: string) => void;
     isDeleting?: boolean;
 }
@@ -20,6 +21,7 @@ const SnippetCard: React.FC<SnippetCardProps> = ({
     snippet,
     onLoad,
     onEdit,
+    onEditDetails,
     onDelete,
     isDeleting = false,
 }) => {
@@ -42,6 +44,12 @@ const SnippetCard: React.FC<SnippetCardProps> = ({
                         <span className="inline-flex items-center px-2 py-0.5 rounded text-xs font-medium bg-primary-500/20 text-primary-400">
                             {language?.name}
                         </span>
+                        <span className={`inline-flex items-center px-2 py-0.5 rounded text-xs font-medium ${snippet.isPublic
+                            ? 'bg-green-500/20 text-green-400'
+                            : 'bg-gray-500/20 text-gray-400'
+                            }`}>
+                            {snippet.isPublic ? 'Public' : 'Private'}
+                        </span>
                         <span className="text-xs text-gray-500">{formattedDate}</span>
                     </div>
                 </div>
@@ -62,6 +70,7 @@ const SnippetCard: React.FC<SnippetCardProps> = ({
                     size="sm"
                     onClick={() => onLoad(snippet)}
                     className="flex-1"
+                    title="Load snippet into editor"
                 >
                     <svg className="w-4 h-4 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M14.752 11.168l-3.197-2.132A1 1 0 0010 9.87v4.263a1 1 0 001.555.832l3.197-2.132a1 1 0 000-1.664z" />
@@ -72,12 +81,39 @@ const SnippetCard: React.FC<SnippetCardProps> = ({
                 <Button
                     variant="secondary"
                     size="sm"
-                    onClick={() => onEdit(snippet)}
+                    onClick={() => onEditDetails(snippet)}
+                    title="Edit title and visibility"
                 >
                     <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z" />
                     </svg>
                 </Button>
+                <Button
+                    variant="secondary"
+                    size="sm"
+                    onClick={() => onEdit(snippet)}
+                    title="Load snippet into main editor"
+                >
+                    <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M10 20l4-16m4 4l4 4-4 4M6 16l-4-4 4-4" />
+                    </svg>
+                </Button>
+                {snippet.isPublic && (
+                    <Button
+                        variant="secondary"
+                        size="sm"
+                        onClick={() => {
+                            const url = `${window.location.origin}/share/${snippet._id}`;
+                            navigator.clipboard.writeText(url);
+                            alert('Link copied to clipboard!');
+                        }}
+                        title="Copy share link"
+                    >
+                        <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M8.684 13.342C8.886 12.938 9 12.482 9 12c0-.482-.114-.938-.316-1.342m0 2.684a3 3 0 110-2.684m0 2.684l6.632 3.316m-6.632-6l6.632-3.316m0 0a3 3 0 105.367-2.684 3 3 0 00-5.367 2.684zm0 9.316a3 3 0 105.368 2.684 3 3 0 00-5.368-2.684z" />
+                        </svg>
+                    </Button>
+                )}
                 <Button
                     variant="danger"
                     size="sm"

@@ -13,6 +13,7 @@ export interface ISnippetDocument extends Document {
     code: string;
     language: Language;
     input?: string;
+    isPublic: boolean;
     createdAt: Date;
     updatedAt: Date;
 }
@@ -53,6 +54,10 @@ const snippetSchema = new Schema<ISnippetDocument>(
             type: String,
             default: '',
             maxlength: [10000, 'Input cannot exceed 10000 characters'],
+        },
+        isPublic: {
+            type: Boolean,
+            default: false,
         },
     },
     {
