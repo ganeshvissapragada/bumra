@@ -28,3 +28,5 @@ Thumbs.db
 
 # Project Specific
 backend/temp/
+backend/node_modules
+frontend/node_modules
