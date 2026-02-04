@@ -1,32 +1,40 @@
-# Node
+# =====================
+# Node dependencies
+# =====================
 node_modules/
-npm-debug.log
-yarn-error.log
+backend/node_modules/
+frontend/node_modules/
 
-# Environment
+# =====================
+# Environment files
+# =====================
 .env
-.env.local
-.env.development.local
-.env.test.local
-.env.production.local
+backend/.env
+frontend/.env
 
-# Build
+# =====================
+# Build / temp files
+# =====================
 dist/
-out/
 build/
-.next/
+temp/
+backend/temp/
 
-# IDEs
+# =====================
+# Logs
+# =====================
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+
+# =====================
+# OS / Editor files
+# =====================
+.DS_Store
 .vscode/
 .idea/
-*.swp
-*.swo
 
-# OS
-.DS_Store
-Thumbs.db
-
-# Project Specific
-backend/temp/
-backend/node_modules
-frontend/node_modules
+# =====================
+# TypeScript cache
+# =====================
+*.tsbuildinfo
